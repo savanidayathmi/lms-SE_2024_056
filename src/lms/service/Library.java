@@ -52,14 +52,12 @@ public class Library {
         }
     }
 
-    // Updated lend method
     public void lend(Loanable thing, Member member)
             throws ItemNotAvailableException {
 
         thing.loan(member);
     }
 
-    // New method - Find member
     public Member findMember(String memberId) {
 
         for (Member member : members) {
@@ -71,7 +69,6 @@ public class Library {
         throw new MemberNotFoundException(memberId);
     }
 
-    // New method - Find item
     public LibraryItem findItem(String itemId)
             throws ItemNotAvailableException {
 
@@ -86,7 +83,6 @@ public class Library {
         );
     }
 
-    // New method - Borrow item
     public void borrowItem(String itemId, String memberId)
             throws ItemNotAvailableException {
 
@@ -96,7 +92,6 @@ public class Library {
         lend(item, member);
     }
 
-    // New method - Return item
     public void returnItem(String itemId)
             throws ItemNotAvailableException {
 
