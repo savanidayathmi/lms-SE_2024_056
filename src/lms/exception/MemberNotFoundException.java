@@ -6,6 +6,5 @@ public class MemberNotFoundException extends RuntimeException{
         super("No member with id '" + memberId + "'");
         this.memberId = memberId;
     }
-    public String getMemberId() {
-        return memberId; }
+    public String getMemberId() {return memberId; }
 }
