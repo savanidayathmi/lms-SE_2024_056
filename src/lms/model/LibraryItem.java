@@ -17,13 +17,9 @@ public abstract class LibraryItem implements Loanable {
         borrower = null;
     }
 
-    public String getId() {
-        return id;
-    }
+    public String getId() {return id;}
 
-    public String getTitle() {
-        return title;
-    }
+    public String getTitle() {return title;}
 
     public boolean isBorrowed() {
         return isBorrowed;
