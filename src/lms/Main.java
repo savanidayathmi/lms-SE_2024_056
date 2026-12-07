@@ -22,7 +22,7 @@ public class Main {
             library.borrowItem(itemId, memberId);
         }
         catch (ItemNotAvailableException e) {
-            System.out.println("Cannot borrow: " + e.getMessage());
+            System.out.println("Cannot borrow: " +e.getMessage());
         }
         catch (MemberNotFoundException e) {
             System.out.println("Unknown member: " + e.getMemberId());
