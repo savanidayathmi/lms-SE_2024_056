@@ -4,6 +4,8 @@ package lms.service;
 import lms.model.LibraryItem;
 import lms.model.Member;
 import lms.model.Loanable;
+import lms.model.Book;
+import lms.model.DVD;
 import lms.model.Reservable;
 import lms.exception.ItemNotAvailableException;
 import lms.exception.MemberNotFoundException;
@@ -23,6 +25,10 @@ public class Library {
         System.out.println("Added via addItem(LibraryItem): " + item.getTitle());
     }
 
+    public List<LibraryItem> getItems() {
+        return Collections.unmodifiableList(items);
+    }
+
     public void addItem(Book book) {
         items.add(book);
         System.out.println("Added via addItem(Book): " + book.getTitle());
@@ -32,6 +38,7 @@ public class Library {
         items.add(dvd);
         System.out.println("Added via addItem(DVD): " + dvd.getTitle());
     }
+
 
     public void addMember(Member member) {
         members.add(member);
