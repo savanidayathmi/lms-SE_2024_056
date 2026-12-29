@@ -1,13 +1,15 @@
-
 package lms;
 
 import lms.model.Book;
 import lms.model.DVD;
 import lms.model.Magazine;
+
 import lms.model.Student;
 import lms.model.Staff;
 
 import lms.service.Library;
+import lms.service.LibraryController;
+
 import lms.ui.MainFrame;
 
 import javax.swing.SwingUtilities;
@@ -16,7 +18,8 @@ public class GuiMain {
 
     public static void main(String[] args) {
 
-         Library library = new Library();
+        Library library = new Library();
+
 
         Book book1 = new Book(
                 "B001",
@@ -30,11 +33,14 @@ public class GuiMain {
                 "Martin Fowler"
         );
 
+
         DVD dvd1 = new DVD(
                 "D001",
                 "Introduction to Algorithms",
                 120
         );
+
+
 
         Magazine magazine = new Magazine(
                 "G001",
@@ -46,6 +52,7 @@ public class GuiMain {
         library.addItem(book2);
         library.addItem(dvd1);
         library.addItem(magazine);
+
 
         Student student = new Student(
                 "M001",
@@ -60,8 +67,13 @@ public class GuiMain {
         library.addMember(student);
         library.addMember(staff);
 
-        SwingUtilities.invokeLater(
-                () -> new MainFrame(library).setVisible(true)
-        );
+
+        SwingUtilities.invokeLater(() -> {
+
+            new MainFrame(
+                    new LibraryController(library)
+            ).setVisible(true);
+
+        });
     }
 }
