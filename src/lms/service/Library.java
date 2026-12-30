@@ -1,4 +1,3 @@
-
 package lms.service;
 
 import lms.model.LibraryItem;
@@ -6,7 +5,9 @@ import lms.model.Member;
 import lms.model.Loanable;
 import lms.model.Book;
 import lms.model.DVD;
+import lms.model.Magazine;
 import lms.model.Reservable;
+
 import lms.exception.ItemNotAvailableException;
 import lms.exception.MemberNotFoundException;
 
@@ -19,26 +20,39 @@ public class Library {
     private final List<LibraryItem> items = new ArrayList<>();
     private final List<Member> members = new ArrayList<>();
 
-
     public void addItem(LibraryItem item) {
         items.add(item);
-        System.out.println("Added via addItem(LibraryItem): " + item.getTitle());
+    }
+
+    public void addItem(Book book) {
+        items.add(book);
+    }
+
+    public void addItem(DVD dvd) {
+        items.add(dvd);
+    }
+
+    public void addItem(Magazine magazine) {
+        items.add(magazine);
     }
 
     public List<LibraryItem> getItems() {
         return Collections.unmodifiableList(items);
     }
 
-    public void addItem(Book book) {
-        items.add(book);
-        System.out.println("Added via addItem(Book): " + book.getTitle());
+    public List<Member> getMembers() {
+        return Collections.unmodifiableList(members);
     }
 
-    public void addItem(DVD dvd) {
-        items.add(dvd);
-        System.out.println("Added via addItem(DVD): " + dvd.getTitle());
-    }
+    public boolean hasItem(String id) {
+        for (LibraryItem item : items) {
+            if (item.getId().equals(id)) {
+                return true;
+            }
+        }
 
+        return false;
+    }
 
     public void addMember(Member member) {
         members.add(member);
@@ -61,12 +75,14 @@ public class Library {
     }
 
     public void printAllLateFees(int daysLate) {
-        System.out.println("--- Late fees if " + daysLate + " day(s) late ---");
+        System.out.println(
+                "--- Late fees if " + daysLate + " day(s) late ---"
+        );
 
         for (LibraryItem item : items) {
             System.out.println(
-                    item.getTitle() + ": " +
-                            item.calculateLateFee(daysLate)
+                    item.getTitle() + ": "
+                            + item.calculateLateFee(daysLate)
             );
         }
     }
@@ -119,12 +135,15 @@ public class Library {
         item.returnItem();
     }
 
-    public void reserveIfPossible(LibraryItem item, Member member) {
+    public void reserveIfPossible(
+            LibraryItem item, Member member) {
 
         if (item instanceof Reservable r) {
             r.reserve(member);
         } else {
-            System.out.println(item.getTitle() + " cannot be reserved.");
+            System.out.println(
+                    item.getTitle() + " cannot be reserved."
+            );
         }
     }
 
@@ -134,12 +153,15 @@ public class Library {
 
         Collections.sort(sortedMembers);
 
-        System.out.println("--- Members ranked by activity ---");
+        System.out.println(
+                "--- Members ranked by activity ---"
+        );
 
         for (Member member : sortedMembers) {
             System.out.println(
-                    member.getName() + " (" +
-                            member.getBorrowedCount() + " borrowed)"
+                    member.getName() + " ("
+                            + member.getBorrowedCount()
+                            + " borrowed)"
             );
         }
     }

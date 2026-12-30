@@ -1,6 +1,6 @@
 package lms.model;
 
-public class Book extends LibraryItem implements Reservable{
+public class Book extends LibraryItem implements Reservable {
 
     private String author;
     private Member reservedBy;
@@ -17,11 +17,14 @@ public class Book extends LibraryItem implements Reservable{
 
     public void setAuthor(String author) {
         if (author == null || author.isBlank()) {
-            throw new IllegalArgumentException("Author cannot be blank");
+            throw new IllegalArgumentException(
+                    "Author cannot be blank"
+            );
         }
 
         this.author = author;
     }
+
     @Override
     public double calculateLateFee(int daysLate) {
         return daysLate * 10.0;
@@ -29,13 +32,8 @@ public class Book extends LibraryItem implements Reservable{
 
     @Override
     public void reserve(Member member) {
-
         if (reservedBy == null) {
             reservedBy = member;
-
-            System.out.println(getTitle() + " reserved for " + member.getName());
-        } else {
-            System.out.println(getTitle() + " is already reserved.");
         }
     }
 
