@@ -1,3 +1,4 @@
+
 package lms.ui;
 
 import lms.service.LibraryController;
@@ -10,10 +11,11 @@ import lms.exception.MemberNotFoundException;
 import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
 import java.awt.*;
+import java.util.List;
 
 public class MainFrame extends JFrame {
 
-    private LibraryController controller;
+    private final LibraryController controller;
 
     private DefaultTableModel model;
     private JTable table;
@@ -24,6 +26,7 @@ public class MainFrame extends JFrame {
     private JTextField idField;
     private JTextField titleField;
     private JTextField detailField;
+    private JTextField searchField;
 
     private JLabel statusLabel;
 
@@ -33,12 +36,12 @@ public class MainFrame extends JFrame {
 
         setTitle("Library Management System");
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        setSize(820, 460);
+        setSize(1000, 520);
         setLocationRelativeTo(null);
 
-        setLayout(new BorderLayout());
+        setLayout(new BorderLayout(5, 5));
 
-        // NORTH - Heading
+        // NORTH - Heading and Search
 
         JLabel heading = new JLabel(
                 "Library Management System",
@@ -47,7 +50,24 @@ public class MainFrame extends JFrame {
 
         heading.setFont(new Font("Arial", Font.BOLD, 20));
 
-        add(heading, BorderLayout.NORTH);
+        searchField = new JTextField(20);
+
+        JButton searchButton = new JButton("Search");
+
+        JPanel searchPanel = new JPanel();
+
+        searchPanel.add(new JLabel("Search:"));
+        searchPanel.add(searchField);
+        searchPanel.add(searchButton);
+
+        JPanel northPanel = new JPanel(
+                new BorderLayout()
+        );
+
+        northPanel.add(heading, BorderLayout.NORTH);
+        northPanel.add(searchPanel, BorderLayout.SOUTH);
+
+        add(northPanel, BorderLayout.NORTH);
 
         // CENTER - Table
 
@@ -55,7 +75,13 @@ public class MainFrame extends JFrame {
                 "ID", "Title", "Type", "Detail", "Status"
         };
 
-        model = new DefaultTableModel(columns, 0);
+        model = new DefaultTableModel(columns, 0) {
+
+            @Override
+            public boolean isCellEditable(int row, int column) {
+                return false;
+            }
+        };
 
         table = new JTable(model);
 
@@ -123,22 +149,23 @@ public class MainFrame extends JFrame {
                 new FlowLayout(FlowLayout.RIGHT)
         );
 
-        // Member Picker
-
         memberBox = new JComboBox<>();
 
         refreshMembers();
 
+        JButton borrowButton = new JButton("Borrow");
+        JButton returnButton = new JButton("Return");
+        JButton reportButton = new JButton("Loan Report");
+        JButton borrowedBooksButton =
+                new JButton("Borrowed Book Titles");
+
         buttonPanel.add(new JLabel("Member:"));
         buttonPanel.add(memberBox);
 
-        // Borrow and Return buttons
-
-        JButton borrowButton = new JButton("Borrow");
-        JButton returnButton = new JButton("Return");
-
         buttonPanel.add(borrowButton);
         buttonPanel.add(returnButton);
+        buttonPanel.add(reportButton);
+        buttonPanel.add(borrowedBooksButton);
 
         southPanel.add(
                 buttonPanel,
@@ -147,51 +174,54 @@ public class MainFrame extends JFrame {
 
         add(southPanel, BorderLayout.SOUTH);
 
-        // EVENT LISTENERS
-
         addButton.addActionListener(e -> onAdd());
-
         borrowButton.addActionListener(e -> onBorrow());
-
         returnButton.addActionListener(e -> onReturn());
+        searchButton.addActionListener(e -> onSearch());
+        searchField.addActionListener(e -> onSearch());
+        reportButton.addActionListener(e -> {
+
+            JOptionPane.showMessageDialog(
+                    this,
+                    controller.loanReport(),
+                    "Loan Report",
+                    JOptionPane.INFORMATION_MESSAGE
+            );
+        });
+
+        borrowedBooksButton.addActionListener(e -> {
+
+            JOptionPane.showMessageDialog(
+                    this,
+                    controller.borrowedBooksReport(),
+                    "Borrowed Book Titles",
+                    JOptionPane.INFORMATION_MESSAGE
+            );
+        });
 
         refreshTable();
     }
 
-    // TASK 4 - ADD ITEM
 
     private void onAdd() {
 
         try {
 
             String type = (String) typeBox.getSelectedItem();
-
             String id = idField.getText().trim();
-
             String title = titleField.getText().trim();
-
             String detail = detailField.getText().trim();
 
-            controller.addItem(
-                    type,
-                    id,
-                    title,
-                    detail
-            );
-
-            // Clear fields
+            controller.addItem(type, id, title, detail);
 
             idField.setText("");
             titleField.setText("");
             detailField.setText("");
-
-            // Refresh table
+            searchField.setText("");
 
             refreshTable();
 
-            statusLabel.setText(
-                    "Added item: " + id
-            );
+            statusLabel.setText("Added item: " + id);
 
         } catch (IllegalArgumentException e) {
 
@@ -204,26 +234,19 @@ public class MainFrame extends JFrame {
         }
     }
 
-    // TASK 4 - BORROW ITEM
-
     private void onBorrow() {
 
         int selectedRow = table.getSelectedRow();
 
         if (selectedRow == -1) {
-
             JOptionPane.showMessageDialog(
                     this,
-                    "Please select an item first.",
-                    "No Item Selected",
-                    JOptionPane.INFORMATION_MESSAGE
+                    "Please select an item first."
             );
-
             return;
         }
 
         try {
-
             String itemId = model.getValueAt(
                     selectedRow, 0
             ).toString();
@@ -234,26 +257,18 @@ public class MainFrame extends JFrame {
             if (selectedMember == null) {
                 JOptionPane.showMessageDialog(
                         this,
-                        "Please select a member.",
-                        "No Member Selected",
-                        JOptionPane.INFORMATION_MESSAGE
+                        "Please select a member."
                 );
 
                 return;
             }
 
             String memberId = selectedMember.split(" - ", 2)[0];
-
-            controller.borrow(
-                    itemId,
-                    memberId
-            );
+            controller.borrow(itemId, memberId);
 
             refreshTable();
 
-            statusLabel.setText(
-                    itemId + " borrowed by " + memberId
-            );
+            statusLabel.setText(itemId + " borrowed by " + memberId);
 
         } catch (ItemNotAvailableException |
                  MemberNotFoundException e) {
@@ -269,7 +284,6 @@ public class MainFrame extends JFrame {
         }
     }
 
-    // TASK 4 - RETURN ITEM
 
     private void onReturn() {
 
@@ -279,27 +293,19 @@ public class MainFrame extends JFrame {
 
             JOptionPane.showMessageDialog(
                     this,
-                    "Please select an item first.",
-                    "No Item Selected",
-                    JOptionPane.INFORMATION_MESSAGE
+                    "Please select an item first."
             );
-
             return;
         }
 
         try {
 
-            String itemId = model.getValueAt(
-                    selectedRow, 0
-            ).toString();
-
+            String itemId = model.getValueAt(selectedRow, 0 ).toString();
             controller.giveBack(itemId);
 
             refreshTable();
 
-            statusLabel.setText(
-                    itemId + " returned successfully."
-            );
+            statusLabel.setText(itemId + " returned successfully.");
 
         } catch (ItemNotAvailableException |
                  MemberNotFoundException e) {
@@ -315,43 +321,38 @@ public class MainFrame extends JFrame {
         }
     }
 
-    // REFRESH TABLE
+
+
+    private void onSearch() {
+
+        String text = searchField.getText().trim();
+        refreshTable(controller.search(text));
+
+        statusLabel.setText("Search results: " + model.getRowCount());
+    }
 
     private void refreshTable() {
+        refreshTable(controller.getItems());
+    }
+
+    private void refreshTable(List<LibraryItem> items) {
 
         model.setRowCount(0);
 
-        for (LibraryItem item : controller.getItems()) {
-
+        for (LibraryItem item : items) {
             String type = controller.getItemType(item);
-
             String detail = controller.getItemDetail(item);
-
             String status = controller.getItemStatus(item);
-
-            model.addRow(new Object[]{
-                    item.getId(),
-                    item.getTitle(),
-                    type,
-                    detail,
-                    status
-            });
+            model.addRow(new Object[]{item.getId(), item.getTitle(), type, detail, status  });
         }
     }
-
-    // REFRESH MEMBER PICKER
 
     private void refreshMembers() {
 
         memberBox.removeAllItems();
 
         for (Member member : controller.getMembers()) {
-
-            memberBox.addItem(
-                    member.getMemberId()
-                            + " - "
-                            + member.getName()
-            );
+            memberBox.addItem(member.getMemberId() + " - " + member.getName() );
         }
     }
 }

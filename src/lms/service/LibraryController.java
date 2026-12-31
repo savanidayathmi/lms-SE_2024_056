@@ -1,3 +1,4 @@
+
 package lms.service;
 
 import lms.model.LibraryItem;
@@ -9,6 +10,7 @@ import lms.model.Member;
 import lms.exception.ItemNotAvailableException;
 
 import java.util.List;
+import java.util.Map;
 
 public class LibraryController {
 
@@ -39,7 +41,6 @@ public class LibraryController {
                 break;
 
             case "DVD":
-
                 try {
                     int duration = Integer.parseInt(detail);
 
@@ -52,11 +53,9 @@ public class LibraryController {
                             "Duration must be a whole number"
                     );
                 }
-
                 break;
 
             case "Magazine":
-
                 try {
                     int issue = Integer.parseInt(detail);
 
@@ -66,10 +65,9 @@ public class LibraryController {
 
                 } catch (NumberFormatException e) {
                     throw new IllegalArgumentException(
-                            "Duration must be a whole number"
+                            "Issue number must be a whole number"
                     );
                 }
-
                 break;
 
             default:
@@ -104,9 +102,11 @@ public class LibraryController {
         if (item instanceof Book) {
             return "Book";
         }
+
         if (item instanceof DVD) {
             return "DVD";
         }
+
         if (item instanceof Magazine) {
             return "Magazine";
         }
@@ -140,5 +140,55 @@ public class LibraryController {
         }
 
         return "Available";
+    }
+
+
+    public List<LibraryItem> search(String text) {
+
+        if (text == null || text.isBlank()) {
+            return library.getItems();
+        }
+
+        return library.search(text.trim());
+    }
+
+    public String loanReport() {
+
+        Map<String, Long> loans =
+                library.loansPerMember();
+
+        StringBuilder report = new StringBuilder();
+
+        report.append("Items currently on loan:\n\n");
+
+        if (loans.isEmpty()) {
+            report.append("No items are currently on loan.\n");
+        } else {
+
+            loans.forEach((name, count) ->
+                    report.append(name)
+                            .append(": ")
+                            .append(count)
+                            .append("\n")
+            );
+        }
+
+        report.append("\nAvailable: ")
+                .append(library.availableItems().size());
+
+        return report.toString();
+    }
+
+    public String borrowedBooksReport() {
+
+        List<String> titles =
+                library.borrowedBookTitles();
+
+        if (titles.isEmpty()) {
+            return "No borrowed books.";
+        }
+
+        return "Borrowed book titles:\n\n"
+                + String.join("\n", titles);
     }
 }
